@@ -142,7 +142,7 @@
 
 /* Red-black tree nodes (Recitation 5 Extra); the caption names the colors, too. */
 .graph-figure .g-node.rb-black {
-  fill: #1c2a3d;
+  fill: #1b2330;
   stroke: var(--text);
 }
 

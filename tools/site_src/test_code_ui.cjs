@@ -314,10 +314,10 @@ const root = path.resolve(__dirname, '../..');
     console.log('PASS Recitation 4 synchronized cheapest-route/Floyd–Warshall tabs, drafts/copy/reload, collapsed answers, figures, desktop/mobile layout');
 
     await call('Page.navigate', {url:'file://' + path.join(root,'site/index.html')});
-    await ready('.hero-slots');
-    assert.equal(await evaluate('Array.from(document.querySelectorAll(".hero-slots a")).map(a=>a.getAttribute("href")).join()'),
-      ['0','1','2','3','4','5','6'].map(n=>`recitation${n}.html`).join(),'Home hero badges link Recitations 0–6');
-    assert.equal(await evaluate('document.querySelectorAll(".hero-slots span").length'),1,'Recitation 7 stays a placeholder');
+    await ready('.week-list');
+    assert.equal(await evaluate('Array.from(document.querySelectorAll(".week-row.available .week-links a")).map(a=>a.getAttribute("href")).join()'),
+      ['0','1','2','3','4','5','6'].map(n=>`recitation${n}.html`).join(),'Home directory links Recitations 0–6');
+    assert.equal(await evaluate('document.querySelectorAll(".week-row.reserved").length'),1,'Recitation 7 stays a placeholder');
     assert.equal(await evaluate('!!document.querySelector(".week-row.available a[href=\'recitation6.html\']") && document.querySelector(".week-row.reserved").dataset.range'),'07');
     await evaluate('localStorage.removeItem("cs301-week1-lang")');
     await call('Page.navigate', {url:'file://' + path.join(root,'site/recitation5.html')});

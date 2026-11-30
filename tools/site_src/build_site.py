@@ -2,7 +2,6 @@
 """Build the fixed Recitation 0–7 static site and practice notebooks."""
 from pathlib import Path
 import re
-from html import escape
 from build_exercises import build
 from build_notebooks import build_notebooks
 from build_recitation2 import build_recitation2
@@ -35,15 +34,6 @@ def directory():
     return '<section class="section" id="recitations"><div class="section-title"><h2>Recitations</h2></div><div class="week-list">' + ''.join(rows) + '</div></section>'
 
 
-def hero_slots():
-    slots = []
-    for n, (title, status) in enumerate(RECITATIONS):
-        if status == 'Coming soon':
-            slots.append(f'<span aria-hidden="true">{n:02d}</span>')
-        else:
-            slots.append(f'<a href="recitation{n}.html" aria-label="Recitation {n}: {escape(title)}">{n:02d}</a>')
-    return '<div class="hero-slots">' + ''.join(slots) + '</div>'
-
 
 def main():
     build_notebooks()
@@ -73,7 +63,6 @@ def main():
                 text = text.replace('<!-- RECITATION_DIRECTORY -->', directory())
             else:
                 text = re.sub(r'<section class="section" id="recitations">.*?</section>', lambda _: directory(), text, flags=re.S)
-            text = re.sub(r'<div class="hero-slots">.*?</div>', lambda _: hero_slots(), text, count=1, flags=re.S)
         p.write_text(text, encoding='utf-8')
     print('Built Home/Introduction navigation, Recitations 0–7, and the Recitation 1–6 notebooks.')
 
