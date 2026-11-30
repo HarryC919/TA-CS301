@@ -1,0 +1,1 @@
+-- Q5. Names of students who took no CS course, ordered by name.

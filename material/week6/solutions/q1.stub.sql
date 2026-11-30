@@ -1,0 +1,1 @@
+-- Q1. Title and credits of every CS course, most credits first, ties by title.

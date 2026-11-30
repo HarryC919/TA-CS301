@@ -1,0 +1,1 @@
+-- Q2. Name and grade of every student who took CS101, ordered by name.

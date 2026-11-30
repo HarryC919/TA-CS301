@@ -162,3 +162,8 @@
   overflow-x: auto;
   padding: 6px 8px;
 }
+
+/* Single-language SQL editors (Recitation 6): the tab bar holds a title instead of language tabs. */
+.sql-editor .tab-bar .code-title {
+  padding-left: 8px;
+}

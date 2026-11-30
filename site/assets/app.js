@@ -115,9 +115,15 @@
       "implements interface async await yield lambda nonlocal global assert to swap append " +
       "length floor both non empty end").split(/\s+/);
     var isShell = ["bash", "zsh", "powershell"].indexOf(lang) !== -1;
+    var isSql = lang === "sql";
     var isHashComment = lang === "py" || lang === "pseudo" || isShell;
-    var comments = isHashComment ? "#[^\\n]*" : "\\/\\*[\\s\\S]*?(?:\\*\\/|$)|\\/\\/[^\\n]*|#[ \\t]*(?:include|define|ifdef|ifndef|endif|else|pragma)";
-    var strings = '\"\"\"[\\s\\S]*?(?:\"\"\"|$)|\'\'\'[\\s\\S]*?(?:\'\'\'|$)|"(?:\\\\.|[^"\\\\\\n])*"?|\'(?:\\\\.|[^\'\\\\\\n])*\'?|`(?:\\\\.|[^`\\\\])*`?';
+    // SQL keywords are case-insensitive; "--" starts a comment, and only '...' is a string.
+    var sqlKeywords = ("select distinct from where join left right inner outer full cross on as and or not in is null " +
+      "exists group by having order asc desc limit union except intersect all case when then else end " +
+      "create table drop alter primary key foreign references check unique default insert into values " +
+      "update set delete integer text real like between").split(/\s+/);
+    var comments = isSql ? "--[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$)" : isHashComment ? "#[^\\n]*" : "\\/\\*[\\s\\S]*?(?:\\*\\/|$)|\\/\\/[^\\n]*|#[ \\t]*(?:include|define|ifdef|ifndef|endif|else|pragma)";
+    var strings = isSql ? "'(?:''|[^'])*'?" : '\"\"\"[\\s\\S]*?(?:\"\"\"|$)|\'\'\'[\\s\\S]*?(?:\'\'\'|$)|"(?:\\\\.|[^"\\\\\\n])*"?|\'(?:\\\\.|[^\'\\\\\\n])*\'?|`(?:\\\\.|[^`\\\\])*`?';
     var pattern = new RegExp(comments + "|" + strings + "|\\b(?:0[xX][0-9a-fA-F]+|[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)[a-zA-Z]*\\b|[A-Za-z_$][\\w$]*", "g");
     var result = "";
     var last = 0;
@@ -126,7 +132,7 @@
       result += escapeHTML(text.slice(last, match.index));
       var token = match[0];
       var type = "";
-      if ((isHashComment && token[0] === "#") || token.slice(0, 2) === "//" || token.slice(0, 2) === "/*") {
+      if ((isHashComment && token[0] === "#") || (isSql && token.slice(0, 2) === "--") || token.slice(0, 2) === "//" || token.slice(0, 2) === "/*") {
         type = "comment";
       } else if (/^[\"'`]/.test(token)) {
         type = "string";
@@ -134,7 +140,7 @@
         type = "number";
       } else if (isShell && ["uv", "mise", "curl", "sh", "powershell", "winget", "mkdir", "cd", "python", "java", "javac", "irm", "iex", "setopt", "pwd", "ls", "cat", "cp", "mv", "rm", "echo", "which", "open", "explorer", "tr", "man", "clear"].indexOf(token) !== -1) {
         type = "function";
-      } else if (keywords.indexOf(token) !== -1 || token[0] === "#") {
+      } else if (isSql ? sqlKeywords.indexOf(token.toLowerCase()) !== -1 : keywords.indexOf(token) !== -1 || token[0] === "#") {
         type = "keyword";
       } else if (/^\s*\(/.test(text.slice(pattern.lastIndex))) {
         type = "function";

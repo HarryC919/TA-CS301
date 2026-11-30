@@ -1,0 +1,31 @@
+{
+  "e1-distinct": {"rows": [["Ana"], ["Chen"], ["Dana"]], "ordered": false, "requires": ["DISTINCT"]},
+  "e1-except": {"rows": [["PH101"]], "ordered": false, "requires": ["EXCEPT"]},
+  "e1-notin": {"rows": [["PH101"]], "ordered": false, "requires": ["NOT IN"]},
+  "e2-ddl": {
+    "kind": "ddl",
+    "primary_key": ["sid", "cid"],
+    "trials": [
+      {"row": [7, "CS101", "A"], "rejected_by": "FOREIGN KEY", "shown": true},
+      {"row": [1, "CS101", "B"], "rejected_by": "UNIQUE", "shown": true},
+      {"row": [2, "PH101", "E"], "rejected_by": "CHECK", "shown": true},
+      {"row": [2, "PH101", null], "rejected_by": null, "shown": true},
+      {"row": [1, "XX999", "A"], "rejected_by": "FOREIGN KEY", "shown": false}
+    ]
+  },
+  "e2-dml": {
+    "kind": "dml",
+    "changes": 2,
+    "takes": [[1, "CS101", "A"], [1, "CS201", "B"], [1, "MA101", "A"], [2, "MA101", "B"], [2, "MA201", "A"],
+              [3, "CS101", "B"], [3, "CS201", "A"], [4, "CS101", "C"], [4, "MA101", "C"]]
+  },
+  "q1": {"rows": [["Data Structures", 4], ["Intro to Programming", 4]], "ordered": true},
+  "q2": {"rows": [["Ana", "A"], ["Chen", "B"], ["Dana", "C"]], "ordered": true},
+  "q3": {"rows": [[1, "Ana", 3], [2, "Ben", 2], [3, "Chen", 2], [4, "Dana", 2], [5, "Eli", 1], [6, "Fay", 0]], "ordered": true},
+  "q4": {"rows": [["MATH", 5, 4]], "ordered": false},
+  "q5": {"rows": [["Ben"], ["Eli"], ["Fay"]], "ordered": true},
+  "d1": {"rows": [[3, "CS201", null]], "ordered": false},
+  "d2": {"rows": [[1, "Ana", 3], [2, "Ben", 2], [3, "Chen", 2], [4, "Dana", 2], [5, "Eli", 1], [6, "Fay", 0]], "ordered": true},
+  "d3": {"rows": [["Ben"], ["Eli"], ["Fay"]], "ordered": true},
+  "d4": {"rows": [["CS", 2], ["Math", 2]], "ordered": true}
+}

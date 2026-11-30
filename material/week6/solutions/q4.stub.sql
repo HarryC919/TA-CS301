@@ -1,0 +1,2 @@
+-- Q4. For each department whose courses have at least 4 distinct students:
+--     the department, its number of enrollments, and its number of distinct students.

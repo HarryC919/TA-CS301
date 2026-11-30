@@ -1,7 +1,9 @@
 # Local SQL exercises in Jupyter: recommendation
 
 Date: 2026-10-28
-Status: planning only; no SQL notebooks or database downloads are published yet.
+Status: implemented for Recitation 6 (2026-11-30) with an in-memory database built
+by a setup cell instead of a `practice.db` file, and sqlite-jdbc 3.53.4.0 tested in
+IJava. The rest of this document is kept as the original recommendation.
 
 ## Recommended approach
 

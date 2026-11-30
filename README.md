@@ -17,9 +17,9 @@ TA-CS301/
 │   ├── recitation3.html               dynamic programming, greedy algorithms, and Huffman extra
 │   ├── recitation4.html               graph algorithms: search review, MSTs, shortest paths, Floyd–Warshall extra
 │   ├── recitation5.html               hash tables and an introduction to databases, Red-Black Tree extra
-│   ├── recitation6.html               reserved session placeholders
-│   ├── recitation7.html               reserved session placeholders
-│   ├── notebooks/                     generated Recitation 1–5 Python and Java notebooks
+│   ├── recitation6.html               relational algebra to SQL: DDL, DML, joins, grouping, subqueries, NULL
+│   ├── recitation7.html               reserved session placeholder
+│   ├── notebooks/                     generated Recitation 1–6 Python and Java notebooks
 │   └── assets/                        local CSS, JavaScript, icons, and brand marks
 ├── material/
 │   ├── week1/
@@ -31,6 +31,7 @@ TA-CS301/
 │   ├── week3/                         approved layout, LCS/Huffman contracts, code, and self-checks
 │   ├── week4/                         approved layout, cheapest-route/Floyd–Warshall contracts, code, and self-checks
 │   ├── week5/                         approved layout, hash-table contract, code, and self-checks
+│   ├── week6/                         approved layout, SQLite seed, SQL starters/references/expected rows, notebook helpers
 │   ├── WeeklyContent.md               syllabus outline and optional non-exam enrichment
 │   └── DesignPrincipal.md             recitation material design principles
 ├── tools/
@@ -39,6 +40,7 @@ TA-CS301/
 │   ├── verify_week3.sh                runner for the twelve Recitation 3 LCS/Huffman harnesses
 │   ├── verify_week4.sh                runner for the twelve Recitation 4 cheapest-route/Floyd–Warshall harnesses
 │   ├── verify_week5.sh                runner for the six Recitation 5 hash-table harnesses
+│   ├── verify_week6.sh                checks the Recitation 6 SQL references and starters in SQLite
 │   ├── verify_notebooks.sh            rebuilds the notebooks and re-runs their self-check cells
 │   └── site_src/                      site sources, generators, and structural/browser QA helpers
 ├── docs/
@@ -54,7 +56,7 @@ TA-CS301/
 ## Recitation materials
 
 Recitation materials are generally prepared as **Jupyter Notebooks** and distributed
-through Canvas. Recitations 1–5 additionally ship generated Python and Java practice
+through Canvas. Recitations 1–6 additionally ship generated Python and Java practice
 notebooks in `site/notebooks/`, offered as downloads on their pages; the website
 mirrors the same notes and exercises in the browser.
 
@@ -88,9 +90,16 @@ mirrors the same notes and exercises in the browser.
   problems of file-based storage), and an open-addressing hash table, first traced by
   hand and then implemented in six languages from plain arrays. Optional written practice, and an Extra section on Red-Black Trees
   with a worked insertion example. Python/Java notebooks included.
-- **Recitations 6–7** are reserved placeholders. Later topics and the database
-  environment have not been assigned to a session. The SQL notebook document under
-  `docs/planning/` is a recommendation, not published course material.
+- **Recitation 6** moves from relational algebra to SQL. It reviews the algebra
+  operators with their SQL forms (and sets versus bags), then DDL and DML, the logical
+  order of a query, inner and left joins, aggregates, NULL, and subqueries, on a small
+  Student/Course/Takes database. Four core exercises, mostly SQL coding: relational
+  algebra translations, `CREATE TABLE` with keys and constraints plus `UPDATE`/`DELETE`,
+  a five-query ladder through `GROUP BY`/`HAVING` and `NOT EXISTS`, and four buggy
+  queries to diagnose. Optional practice covers `CASE`, a self-join, ties, and the
+  `NOT IN`/NULL trap. SQL runs in SQLite inside the Python/Java notebooks; the page
+  shows and copies SQL only.
+- **Recitation 7** is a reserved placeholder.
 
 ### Notebooks
 
@@ -119,6 +128,12 @@ Recitation 5 uses `recitation5-python.ipynb` and `recitation5-java.ipynb`, with 
 notes, written prompts and response cells, and the hash-table starter and
 self-check. The Red-Black Tree section has a written trace question only.
 
+Recitation 6 uses `recitation6-python.ipynb` (Python's built-in `sqlite3`) and
+`recitation6-java.ipynb` (the SQLite JDBC driver, loaded by one `%maven` cell that
+needs internet access the first time). Both build the practice database in memory, so
+there is no database file to manage, and each task has a starter cell and a check cell
+that compares the result with the expected rows.
+
 A session typically spends about 15 minutes on concept review, 25–40 minutes on core
-practice (the length varies by session; Recitations 3 and 4 use about 40, Recitation 5 about 40), 10–15 minutes on
+practice (the length varies by session; Recitations 3–6 use about 40), 10–15 minutes on
 discussing approaches, and the remaining time on questions. The recitation and exercises are optional and ungraded.

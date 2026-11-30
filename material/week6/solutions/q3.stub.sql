@@ -1,0 +1,2 @@
+-- Q3. Every student's sid, name, and number of courses taken,
+--     including students who took none, ordered by sid.

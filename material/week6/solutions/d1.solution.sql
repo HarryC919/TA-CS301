@@ -1,0 +1,3 @@
+SELECT *
+FROM Takes
+WHERE grade IS NULL;

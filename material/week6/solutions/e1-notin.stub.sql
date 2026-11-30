@@ -1,0 +1,1 @@
+-- The same courses, written with NOT IN and a subquery.

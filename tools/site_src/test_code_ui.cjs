@@ -156,7 +156,7 @@ const root = path.resolve(__dirname, '../..');
         assert.equal(await evaluate('document.querySelector(".recitation-menu").open'),true, name+" @"+width+" menu opened by keyboard; focus="+await evaluate('document.activeElement.outerHTML'));
         assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
         assert.equal(await evaluate('var rect=document.querySelector(".recitation-options").getBoundingClientRect();rect.left>=0 && rect.right<=innerWidth'),true,name+' @'+width+' bounds='+await evaluate('JSON.stringify({left:rect.left,right:rect.right,width:innerWidth})'));
-        if (['index.html','recitation0.html','recitation1.html','recitation2.html','recitation3.html','recitation4.html','recitation5.html','recitation7.html'].includes(name)) {
+        if (['index.html','recitation0.html','recitation1.html','recitation2.html','recitation3.html','recitation4.html','recitation5.html','recitation6.html','recitation7.html'].includes(name)) {
           const {data}=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
           fs.writeFileSync(path.join(root,`.tmp/${name}-menu-${width}.png`),Buffer.from(data,'base64'));
         }
@@ -316,9 +316,9 @@ const root = path.resolve(__dirname, '../..');
     await call('Page.navigate', {url:'file://' + path.join(root,'site/index.html')});
     await ready('.hero-slots');
     assert.equal(await evaluate('Array.from(document.querySelectorAll(".hero-slots a")).map(a=>a.getAttribute("href")).join()'),
-      ['0','1','2','3','4','5'].map(n=>`recitation${n}.html`).join(),'Home hero badges link Recitations 0–5');
-    assert.equal(await evaluate('document.querySelectorAll(".hero-slots span").length'),2,'Recitations 6–7 stay placeholders');
-    assert.equal(await evaluate('!!document.querySelector(".week-row.available a[href=\'recitation5.html\']") && document.querySelector(".week-row.reserved").dataset.range'),'06–07');
+      ['0','1','2','3','4','5','6'].map(n=>`recitation${n}.html`).join(),'Home hero badges link Recitations 0–6');
+    assert.equal(await evaluate('document.querySelectorAll(".hero-slots span").length'),1,'Recitation 7 stays a placeholder');
+    assert.equal(await evaluate('!!document.querySelector(".week-row.available a[href=\'recitation6.html\']") && document.querySelector(".week-row.reserved").dataset.range'),'07');
     await evaluate('localStorage.removeItem("cs301-week1-lang")');
     await call('Page.navigate', {url:'file://' + path.join(root,'site/recitation5.html')});
     await ready('#r5-hashtable-stub-java textarea');
@@ -360,6 +360,44 @@ const root = path.resolve(__dirname, '../..');
     }
     console.log('PASS Recitation 5 Home availability, synchronized hash-table tabs, drafts/copy/reload, collapsed answers, figure, desktop/mobile layout');
 
+    await call('Emulation.setDeviceMetricsOverride',{width:1440,height:1100,deviceScaleFactor:1,mobile:false});
+    await evaluate('localStorage.setItem("cs301-week1-lang","py")');
+    await call('Page.navigate', {url:'file://' + path.join(root,'site/recitation6.html')});
+    await ready('#r6-q1-stub-sql textarea');
+    assert.equal(await evaluate('document.querySelectorAll("textarea.code-input").length'),14,'one editor per SQL task');
+    assert.equal(await evaluate('document.querySelectorAll(".tab-btn").length'),0,'SQL editors have no language tabs');
+    assert.equal(await evaluate('Array.from(document.querySelectorAll(".sql-editor .tab-panel")).every(p=>!p.hidden)'),true,'SQL panels stay visible whatever language is stored');
+    assert.equal(await evaluate('document.querySelectorAll("details[open]").length'),0,'hints, answers, and the seed start collapsed');
+    assert.equal(await evaluate('document.querySelector("#r6-q5-stub-sql .code-preview .syntax-comment") !== null && document.querySelector(".code-block[data-language=sql] .syntax-keyword").textContent'),'CREATE','SQL comments and keywords are highlighted');
+    assert.equal(await evaluate('Array.from(document.querySelectorAll(".code-block[data-language=sql] .syntax-string")).some(s=>s.textContent==="\'CS\'")'),true,'SQL strings are highlighted');
+    await evaluate(`var field=document.querySelector('#r6-q1-stub-sql textarea');field.value="SELECT title FROM Course WHERE dept <> 'CS' -- <draft> & more";field.dispatchEvent(new Event('input'));document.querySelector('a[href="#exercise-4"]').click();`);
+    assert.equal(await evaluate('document.querySelector("#r6-q1-stub-sql textarea").value'),"SELECT title FROM Course WHERE dept <> 'CS' -- <draft> & more");
+    await evaluate(`Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:text=>{window.sqlCopied=text;return Promise.resolve();}}});document.querySelector('#r6-q1-stub-sql').closest('.tabs').querySelector('.copy-btn').click();`);
+    assert.equal(await evaluate('window.sqlCopied'),"SELECT title FROM Course WHERE dept <> 'CS' -- <draft> & more");
+    await evaluate(`document.querySelector('#r6-q1-stub-sql').closest('.tabs').querySelector('.reset-btn').click()`);
+    assert.equal(await evaluate('document.querySelector("#r6-q1-stub-sql textarea").value.startsWith("-- Q1.")'),true,'reset restores the SQL starter');
+    await evaluate(`var field=document.querySelector('#r6-d1-stub-sql textarea');field.value='-- draft before reload';field.dispatchEvent(new Event('input'));`);
+    await call('Page.reload');
+    await ready('#r6-d1-stub-sql textarea');
+    assert.equal(await evaluate('document.querySelector("#r6-d1-stub-sql textarea").value.includes("grade = NULL")'),true,'reload restores the buggy starter');
+    assert.equal(await evaluate('localStorage.getItem("cs301-week1-lang")'),'py','the SQL page leaves the stored language alone');
+    for (const width of [1440,390]) {
+      await call('Emulation.setDeviceMetricsOverride',{width,height:1100,deviceScaleFactor:1,mobile:width===390});
+      for (const anchor of ['top','ra-review','sql-review','database','exercise-1','exercise-2','exercise-3','exercise-4','optional-practice','discussion','notebooks']) {
+        await evaluate(`document.documentElement.style.scrollBehavior='auto';document.getElementById('${anchor}').scrollIntoView({behavior:'instant',block:'start'})`);
+        assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`Recitation 6 ${anchor} @${width}`);
+        const {data}=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+        fs.writeFileSync(path.join(root,`.tmp/rec6-${anchor}-${width}.png`),Buffer.from(data,'base64'));
+      }
+      await evaluate(`document.querySelectorAll('#exercise-3 details[data-kind=answer], #database details').forEach(d=>d.open=true);document.querySelector('#exercise-3 details[data-kind=answer]').scrollIntoView({behavior:'instant',block:'start'})`);
+      assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`Recitation 6 open answers @${width}`);
+      const {data}=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+      fs.writeFileSync(path.join(root,`.tmp/rec6-answer-q-${width}.png`),Buffer.from(data,'base64'));
+      await evaluate('document.querySelectorAll("details[open]").forEach(d=>d.open=false)');
+    }
+    await evaluate('localStorage.removeItem("cs301-week1-lang")');
+    console.log('PASS Recitation 6 Home availability, 14 SQL editors, highlighting, drafts/copy/reset/reload, stored language untouched, collapsed answers, desktop/mobile layout');
+
     await call('Emulation.setScriptExecutionDisabled', {value:true});
     await call('Page.navigate', {url:'file://' + path.join(root,'site/recitation1.html')});
     await ready('#p1-stub-java');
@@ -391,6 +429,11 @@ const root = path.resolve(__dirname, '../..');
     assert.equal(await evaluate('document.querySelectorAll("textarea").length'),0);
     assert.equal(await evaluate('Array.from(document.querySelectorAll(".tab-panel")).filter(panel=>getComputedStyle(panel).display!=="none").length'),12);
     console.log('PASS Recitation 5 no-JavaScript fallback: all 12 code panels accessible');
+    await call('Page.navigate', {url:'file://' + path.join(root,'site/recitation6.html')});
+    await ready('#r6-q1-stub-sql');
+    assert.equal(await evaluate('document.querySelectorAll("textarea").length'),0);
+    assert.equal(await evaluate('Array.from(document.querySelectorAll(".tab-panel")).filter(panel=>getComputedStyle(panel).display!=="none").length'),14);
+    console.log('PASS Recitation 6 no-JavaScript fallback: all 14 SQL starters readable');
     console.log('ALL CODE UI CHECKS PASSED');
   } finally {
     if (socket) socket.close();

@@ -314,6 +314,27 @@ def check_page(path: Path, site: Path, strict_links: bool) -> tuple[list[str], l
         if raw.count('<figure class="graph-figure"') != 1:
             errors.append(f"{rel}: expected one tree figure (Red-Black Tree extra)")
 
+    if rel.name == "recitation6.html":
+        required = {"overview", "notes", "ra-review", "sql-review", "database", "exercises", "exercise-1",
+                    "exercise-2", "exercise-3", "exercise-4", "optional-practice", "discussion",
+                    "references", "notebooks"}
+        missing = required - parser.ids.keys()
+        if missing:
+            errors.append(f"{rel}: missing Recitation 6 sections: {sorted(missing)}")
+        panels = [a for a in parser.attrs_by_tag["div"] if "tab-panel" in a.get("class", "").split()]
+        if len(panels) != 14 or any(a.get("data-lang") != "sql" for a in panels):
+            errors.append(f"{rel}: expected 14 single-panel SQL starter editors")
+        if any(a.get("data-lang") for a in parser.attrs_by_tag["button"]):
+            errors.append(f"{rel}: SQL editors must not have language tab buttons")
+        for name in ("python", "java"):
+            href = f"notebooks/recitation6-{name}.ipynb"
+            if not any(a.get("href") == href and "download" in a for a in parser.attrs_by_tag["a"]):
+                errors.append(f"{rel}: missing downloadable {name} notebook")
+        if any("open" in a for a in parser.attrs_by_tag["details"]):
+            errors.append(f"{rel}: hints, answers, and the seed listing should start collapsed")
+        if "<!--" in raw:
+            errors.append(f"{rel}: unreplaced source marker")
+
     # aria-controls / aria-labelledby integrity.
     ids = parser.ids
     for tag, attrs_list in parser.attrs_by_tag.items():

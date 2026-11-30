@@ -1,0 +1,3 @@
+SELECT cid FROM Course
+EXCEPT
+SELECT cid FROM Takes;

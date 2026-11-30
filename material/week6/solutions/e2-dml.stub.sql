@@ -1,0 +1,2 @@
+-- 1. Chen (sid 3) finishes CS201 with an A.
+-- 2. Eli (sid 5) drops MA201.
