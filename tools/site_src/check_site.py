@@ -322,8 +322,8 @@ def check_page(path: Path, site: Path, strict_links: bool) -> tuple[list[str], l
         if missing:
             errors.append(f"{rel}: missing Recitation 6 sections: {sorted(missing)}")
         panels = [a for a in parser.attrs_by_tag["div"] if "tab-panel" in a.get("class", "").split()]
-        if len(panels) != 14 or any(a.get("data-lang") != "sql" for a in panels):
-            errors.append(f"{rel}: expected 14 single-panel SQL starter editors")
+        if len(panels) != 15 or any(a.get("data-lang") != "sql" for a in panels):
+            errors.append(f"{rel}: expected 15 single-panel SQL starter editors")
         if any(a.get("data-lang") for a in parser.attrs_by_tag["button"]):
             errors.append(f"{rel}: SQL editors must not have language tab buttons")
         for name in ("python", "java"):

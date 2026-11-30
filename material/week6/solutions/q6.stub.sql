@@ -1,0 +1,3 @@
+-- Q6. Name and number of courses of every student who took more courses than the
+--     average student (the average counts students who took none), ordered by sid.
+--     Use WITH to name the per-student counts, and use that name twice.

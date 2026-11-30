@@ -24,6 +24,7 @@
   "q3": {"rows": [[1, "Ana", 3], [2, "Ben", 2], [3, "Chen", 2], [4, "Dana", 2], [5, "Eli", 1], [6, "Fay", 0]], "ordered": true},
   "q4": {"rows": [["MATH", 5, 4]], "ordered": false},
   "q5": {"rows": [["Ben"], ["Eli"], ["Fay"]], "ordered": true},
+  "q6": {"rows": [["Ana", 3], ["Ben", 2], ["Chen", 2], ["Dana", 2]], "ordered": true, "requires": ["WITH"]},
   "d1": {"rows": [[3, "CS201", null]], "ordered": false},
   "d2": {"rows": [[1, "Ana", 3], [2, "Ben", 2], [3, "Chen", 2], [4, "Dana", 2], [5, "Eli", 1], [6, "Fay", 0]], "ordered": true},
   "d3": {"rows": [["Ben"], ["Eli"], ["Fay"]], "ordered": true},

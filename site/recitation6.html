@@ -37,9 +37,9 @@
 </div></section><div class="container"><nav class="page-jump" aria-label="On this page"><div class="page-jump-inner"><a href="#overview">Overview</a><a href="#ra-review">Algebra</a><a href="#sql-review">SQL</a><a href="#database">Database</a><a href="#exercise-1">Ex 1</a><a href="#exercise-2">Ex 2</a><a href="#exercise-3">Ex 3</a><a href="#exercise-4">Ex 4</a><a href="#optional-practice">Optional</a><a href="#discussion">Discussion</a><a href="#notebooks">Notebooks</a></div></nav><div id="notes"><section class="section" id="overview">
 <div class="section-title"><h2>Overview</h2></div>
 <p>This Tuesday session covers the relational algebra lecture from the end of Week 5 and the first Week 6 lecture on SQL. Relational algebra gets a short review, because SQL is built on it; the rest of the session is hands-on SQL. The entity-relationship model comes later in Week 6 and is left for the next session.</p>
-<ul><li>Translate a selection–projection–join expression into SQL, and explain why SQL needs <code>DISTINCT</code> where relational algebra does not.</li><li>Write a <code>CREATE TABLE</code> statement with a composite primary key, foreign keys, and a <code>CHECK</code> constraint, and predict which insertions the DBMS rejects.</li><li>Write queries with filtering, ordering, inner and outer joins, grouping with <code>HAVING</code>, and a <code>NOT EXISTS</code> subquery.</li><li>Explain why <code>grade = NULL</code> matches nothing, why <code>grade &lt;&gt; 'A'</code> skips NULL grades, and why <code>COUNT(*)</code> and <code>COUNT(col)</code> differ after a <code>LEFT JOIN</code>.</li><li>Express "has no …" with <code>NOT EXISTS</code>, <code>NOT IN</code>, or <code>EXCEPT</code>, and explain why a <code>&lt;&gt;</code> filter gives the wrong answer.</li></ul>
+<ul><li>Translate a selection–projection–join expression into SQL, and explain why SQL needs <code>DISTINCT</code> where relational algebra does not.</li><li>Write a <code>CREATE TABLE</code> statement with a composite primary key, foreign keys, and a <code>CHECK</code> constraint, and predict which insertions the DBMS rejects.</li><li>Write queries with filtering, ordering, inner and outer joins, grouping with <code>HAVING</code>, a <code>NOT EXISTS</code> subquery, and a named intermediate result with <code>WITH</code>.</li><li>Explain why <code>grade = NULL</code> matches nothing, why <code>grade &lt;&gt; 'A'</code> skips NULL grades, and why <code>COUNT(*)</code> and <code>COUNT(col)</code> differ after a <code>LEFT JOIN</code>.</li><li>Express "has no …" with <code>NOT EXISTS</code>, <code>NOT IN</code>, or <code>EXCEPT</code>, and explain why a <code>&lt;&gt;</code> filter gives the wrong answer.</li></ul>
 <p>Prerequisites: the database vocabulary from <a href="recitation5.html">Recitation 5</a> (schema, instance, DDL, DML) and the relational algebra lecture.</p>
-<div class="callout info"><span class="callout-title">Suggested session path</span><p>Spend about 12 minutes on the two review sections and the practice database, then about 40 minutes on the core practice: Exercise 1 (5 minutes), Exercise 2 (8 minutes), Exercise 3 (20 minutes), and Exercise 4 (7 minutes). Leave about 10 minutes for discussion. Timing is a guide, not a completion requirement; the optional practice is for after the session or for students who finish early.</p></div>
+<div class="callout info"><span class="callout-title">Suggested session path</span><p>Spend about 12 minutes on the two review sections and the practice database, then about 45 minutes on the core practice: Exercise 1 (5 minutes), Exercise 2 (8 minutes), Exercise 3 (25 minutes), and Exercise 4 (7 minutes). Leave about 10 minutes for discussion. Timing is a guide, not a completion requirement; the optional practice is for after the session or for students who finish early.</p></div>
 <h3>How to run SQL in this session</h3>
 <p data-web-only>Download the Python or Java notebook at the end of this page. Both use <strong>SQLite</strong>, a small database engine that runs inside the notebook: there is no server, account, or database file to set up. The Python notebook uses the <code>sqlite3</code> module that ships with Python. The Java notebook loads the SQLite JDBC driver with one <code>%maven</code> cell, which needs internet access the first time it runs. The editors on this page display and copy SQL but do not run or grade it.</p>
 <p>These exercises are optional and ungraded. Use hints when needed. AI tools are allowed during recitation, but you should be able to explain, verify, and modify your answer. Follow the instructor's separate assignment and exam policies.</p>
@@ -72,6 +72,20 @@
 <ul><li><code>COUNT(*)</code> counts rows; <code>COUNT(col)</code> counts rows where <code>col</code> is not NULL; <code>COUNT(DISTINCT col)</code> counts different non-NULL values. <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, and <code>MAX</code> also ignore NULL.</li><li>NULL means "unknown". Any comparison with NULL, even <code>NULL = NULL</code>, is <em>unknown</em> rather than true or false. <code>WHERE</code> and <code>HAVING</code> keep a row only when the condition is <em>true</em>, but a <code>CHECK</code> rejects a row only when its condition is <em>false</em>. Test for NULL with <code>IS NULL</code> and <code>IS NOT NULL</code>.</li></ul>
 <h3>Subqueries</h3>
 <p>A subquery is a query inside another. <code>x IN (SELECT …)</code> tests membership. <code>EXISTS (SELECT …)</code> is true when the subquery returns at least one row; a <em>correlated</em> subquery refers to the outer row, as in "there exists an enrollment of <em>this</em> student in a CS course".</p>
+<h3>Naming an intermediate result with WITH</h3>
+<p>A <code>WITH</code> clause (a <em>common table expression</em>) gives a subquery a name before the main query, and the main query then uses that name like a table. It splits a long query into steps you can read and test one at a time, and it lets you use the same intermediate result twice without writing it twice. The name exists only for this one statement; nothing is stored.</p>
+<div class="code-block" data-language="sql"><div class="code-head"><span class="lang-tag">SQL · WITH, step by step</span><button class="copy-btn icon-btn" type="button" aria-label="Copy code" data-tooltip="Copy code" hidden><img src="assets/icons/file-copy-2-line.svg" alt=""></button></div><pre><code>-- Step 1: name the total credits per department.
+WITH dept_credits AS (
+    SELECT dept, SUM(credits) AS total
+    FROM Course
+    GROUP BY dept
+)
+-- Step 2: use that name like a table.
+SELECT dept, total
+FROM dept_credits
+WHERE total &gt;= 7
+ORDER BY dept;</code></pre></div>
+<p>This returns CS 8 and MATH 7; PHYS, with 3 credits, is filtered out. The same result could be written with <code>HAVING</code>, but the named step makes the two stages explicit. Several names can be defined in one clause, separated by commas: <code>WITH a AS (…), b AS (…) SELECT …</code>, where <code>b</code> may use <code>a</code>. In relational algebra terms, <code>WITH</code> is like writing <code>T ← expression</code> and then using T in the next expression.</p>
 <div class="callout tip"><span class="callout-title">SQLite notes</span><p>SQLite enforces foreign keys only after <code>PRAGMA foreign_keys = ON</code>; the practice setup turns it on for you. SQLite is also flexible about column types. Other DBMSs, such as PostgreSQL or MySQL, can differ in such details, but every query in this session is standard SQL.</p></div>
 </section>
 <section class="section" id="database">
@@ -131,9 +145,9 @@ INSERT INTO Takes (sid, cid, grade) VALUES
     (5, 'MA201', 'B');</code></pre></div></details>
 </section>
 </div><section class="section" id="exercises">
-<div class="section-title"><h2>Core practice · about 40 minutes</h2></div>
+<div class="section-title"><h2>Core practice · about 45 minutes</h2></div>
 <p data-web-only>Try each prompt before opening the reference explanation. Run your SQL in the downloadable notebook: each task has a starter cell and a check cell that compares your result with the expected rows. The editors on this page display and copy SQL but do not run or grade it.</p>
-<ol class="steps"><li><a href="#exercise-1">Exercise 1 · relational algebra to SQL</a> — about 5 minutes.</li><li><a href="#exercise-2">Exercise 2 · define and change the data</a> — about 8 minutes.</li><li><a href="#exercise-3">Exercise 3 · query ladder</a> — about 20 minutes.</li><li><a href="#exercise-4">Exercise 4 · diagnose and fix</a> — about 7 minutes.</li></ol>
+<ol class="steps"><li><a href="#exercise-1">Exercise 1 · relational algebra to SQL</a> — about 5 minutes.</li><li><a href="#exercise-2">Exercise 2 · define and change the data</a> — about 8 minutes.</li><li><a href="#exercise-3">Exercise 3 · query ladder</a> — about 25 minutes.</li><li><a href="#exercise-4">Exercise 4 · diagnose and fix</a> — about 7 minutes.</li></ol>
 <p class="note" data-web-only>Browser drafts are temporary. Copy your work before leaving the page. Tab indents, Shift+Tab unindents, and Escape then Tab leaves the editor. Refresh restores templates; Reset code restores the starter.</p>
 </section>
 <section class="section" id="exercise-1">
@@ -230,8 +244,8 @@ WHERE sid = 5 AND cid = 'MA201';</code></pre></div><p><strong>DML.</strong> Each
 </section>
 <section class="section" id="exercise-3">
 <div class="section-title"><h2>Exercise 3 · Query ladder</h2></div>
-<p><strong>Five queries · about 20 minutes.</strong> Each query adds one idea. The expected results are listed so you can check your thinking before running anything.</p>
-<div class="table-wrap"><table class="data"><thead><tr><th>Query</th><th>Question</th><th>New idea</th><th>Expected result</th></tr></thead><tbody><tr><td>Q1</td><td>Title and credits of every CS course, most credits first, ties broken by title</td><td><code>WHERE</code>, <code>ORDER BY</code> on two columns</td><td>Data Structures 4; Intro to Programming 4</td></tr><tr><td>Q2</td><td>Name and grade of every student who took CS101, ordered by name</td><td>Inner join</td><td>Ana A; Chen B; Dana C</td></tr><tr><td>Q3</td><td>Every student's sid, name, and number of courses taken, including students who took none, ordered by sid</td><td><code>LEFT JOIN</code>, <code>GROUP BY</code>, <code>COUNT(col)</code></td><td>Ana 3, Ben 2, Chen 2, Dana 2, Eli 1, Fay 0</td></tr><tr><td>Q4</td><td>For each department whose courses have at least 4 distinct students: the department, its number of enrollments, and its number of distinct students</td><td><code>HAVING</code>, <code>COUNT(DISTINCT …)</code></td><td>MATH 5 4</td></tr><tr><td>Q5</td><td>Names of students who took no CS course, ordered by name</td><td><code>NOT EXISTS</code> (or <code>NOT IN</code>, <code>EXCEPT</code>)</td><td>Ben; Eli; Fay</td></tr></tbody></table></div>
+<p><strong>Six queries · about 25 minutes.</strong> Each query adds one idea. The expected results are listed so you can check your thinking before running anything.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Query</th><th>Question</th><th>New idea</th><th>Expected result</th></tr></thead><tbody><tr><td>Q1</td><td>Title and credits of every CS course, most credits first, ties broken by title</td><td><code>WHERE</code>, <code>ORDER BY</code> on two columns</td><td>Data Structures 4; Intro to Programming 4</td></tr><tr><td>Q2</td><td>Name and grade of every student who took CS101, ordered by name</td><td>Inner join</td><td>Ana A; Chen B; Dana C</td></tr><tr><td>Q3</td><td>Every student's sid, name, and number of courses taken, including students who took none, ordered by sid</td><td><code>LEFT JOIN</code>, <code>GROUP BY</code>, <code>COUNT(col)</code></td><td>Ana 3, Ben 2, Chen 2, Dana 2, Eli 1, Fay 0</td></tr><tr><td>Q4</td><td>For each department whose courses have at least 4 distinct students: the department, its number of enrollments, and its number of distinct students</td><td><code>HAVING</code>, <code>COUNT(DISTINCT …)</code></td><td>MATH 5 4</td></tr><tr><td>Q5</td><td>Names of students who took no CS course, ordered by name</td><td><code>NOT EXISTS</code> (or <code>NOT IN</code>, <code>EXCEPT</code>)</td><td>Ben; Eli; Fay</td></tr><tr><td>Q6</td><td>Name and number of courses of every student who took more courses than the average student, where the average counts students who took none; ordered by sid</td><td><code>WITH</code>, used twice</td><td>Ana 3, Ben 2, Chen 2, Dana 2</td></tr></tbody></table></div>
 <h3>Q1 · CS courses</h3>
 <div class="tabs sql-editor" data-tabs data-editable>
   <div class="tab-bar"><span class="code-title">Q1 · SQL starter</span>
@@ -284,9 +298,23 @@ WHERE sid = 5 AND cid = 'MA201';</code></pre></div><p><strong>DML.</strong> Each
   <div class="tab-panels"><div class="tab-panel" role="region" id="r6-q5-stub-sql" aria-label="Q5 SQL starter" data-lang="sql"><pre><code>-- Q5. Names of students who took no CS course, ordered by name.
 </code></pre></div></div>
 </div>
+<h3>Q6 · More courses than average</h3>
+<p>Write Q6 with a <code>WITH</code> clause that names the per-student counts from Q3, then compare each student with the average of that same named result.</p>
+<div class="tabs sql-editor" data-tabs data-editable>
+  <div class="tab-bar"><span class="code-title">Q6 · SQL starter</span>
+    <div class="code-actions">
+      <button class="copy-btn icon-btn" type="button" aria-label="Copy code" data-tooltip="Copy code"><img src="assets/icons/file-copy-2-line.svg" alt=""></button>
+    </div>
+  </div>
+  <div class="tab-panels"><div class="tab-panel" role="region" id="r6-q6-stub-sql" aria-label="Q6 SQL starter" data-lang="sql"><pre><code>-- Q6. Name and number of courses of every student who took more courses than the
+--     average student (the average counts students who took none), ordered by sid.
+--     Use WITH to name the per-student counts, and use that name twice.
+</code></pre></div></div>
+</div>
 <details data-kind="hint"><summary>Hint 1 · Q3: which join keeps Fay?</summary><p>An inner join drops Fay, because she has no Takes row. A <code>LEFT JOIN</code> keeps her with NULL in every Takes column. Then count a Takes column, not the rows.</p></details>
 <details data-kind="hint"><summary>Hint 2 · Q4: a condition on a row, or on a group?</summary><p>"At least 4 distinct students" is a property of a whole department, so it can only be tested after grouping, in <code>HAVING</code>. CS has 5 enrollments but only 3 different students.</p></details>
 <details data-kind="hint"><summary>Hint 3 · Q5: first find who did</summary><p>Write a query for the students who <em>did</em> take a CS course. Then keep the students for whom that query, restricted to them, returns nothing: <code>WHERE NOT EXISTS (… WHERE t.sid = s.sid …)</code>.</p></details>
+<details data-kind="hint"><summary>Hint 4 · Q6: name the step you need twice</summary><p>Start with <code>WITH per_student AS (…)</code>, where the parentheses hold your Q3 query without <code>ORDER BY</code>. The main query reads from <code>per_student</code> and compares <code>courses</code> with <code>(SELECT AVG(courses) FROM per_student)</code>. Check the average by hand first: should Fay count?</p></details>
 <details data-kind="answer"><summary>Reference explanation · open after attempting</summary><p><strong>Q1.</strong> Both CS courses have 4 credits, so the second sort key decides: titles in ascending order.</p><div class="code-block" data-language="sql"><div class="code-head"><span class="lang-tag">SQL · Q1 · reference</span><button class="copy-btn icon-btn" type="button" aria-label="Copy code" data-tooltip="Copy code" hidden><img src="assets/icons/file-copy-2-line.svg" alt=""></button></div><pre><code>SELECT title, credits
 FROM Course
 WHERE dept = 'CS'
@@ -318,7 +346,16 @@ WHERE sid NOT IN (
     JOIN Course c ON c.cid = t.cid
     WHERE c.dept = 'CS'
 )
-ORDER BY sname;</code></pre></div></details>
+ORDER BY sname;</code></pre></div><p><strong>Q6.</strong> The <code>WITH</code> clause computes the Q3 counts once and names them <code>per_student</code>; the main query uses that name twice, once for the rows and once inside the subquery for the average. The question counts students who took none, so the counts come from a left join and Fay's 0 is included: the average is 10 / 6 ≈ 1.67, and every student with at least 2 courses is above it. With an inner join, Fay disappears, the average becomes 10 / 5 = 2, and only Ana remains. Without <code>WITH</code>, the same grouped query would have to be written out twice.</p><div class="code-block" data-language="sql"><div class="code-head"><span class="lang-tag">SQL · Q6 · reference</span><button class="copy-btn icon-btn" type="button" aria-label="Copy code" data-tooltip="Copy code" hidden><img src="assets/icons/file-copy-2-line.svg" alt=""></button></div><pre><code>WITH per_student AS (
+    SELECT s.sid, s.sname, COUNT(t.cid) AS courses
+    FROM Student s
+    LEFT JOIN Takes t ON t.sid = s.sid
+    GROUP BY s.sid, s.sname
+)
+SELECT sname, courses
+FROM per_student
+WHERE courses &gt; (SELECT AVG(courses) FROM per_student)
+ORDER BY sid;</code></pre></div></details>
 </section>
 <section class="section" id="exercise-4">
 <div class="section-title"><h2>Exercise 4 · Diagnose and fix</h2></div>
@@ -406,8 +443,8 @@ ORDER BY major;</code></pre></div><p><strong>Prediction.</strong> 6 rows, not 7.
 </section>
 <section class="section" id="optional-practice">
 <div class="section-title"><h2>Optional practice</h2></div>
-<ol><li><strong>GPA.</strong> For each student with at least one graded course, compute the credit-weighted GPA over graded courses, with A = 4, B = 3, C = 2, D = 1, F = 0, rounded to two decimals. Use <code>CASE</code>. Expected: Ana 3.67, Ben 3.43, Chen 3.0, Dana 2.0, Eli 3.0.</li><li><strong>Classmates.</strong> List each pair of different students who took at least one course together, each pair once (smaller sid first). Expected: six pairs.</li><li><strong>Most popular course.</strong> Find the course or courses with the most enrollments. Your query must stay correct when there is a tie, which there is: CS101 and MA101 both have 3. Why is <code>ORDER BY … DESC LIMIT 1</code> not correct?</li><li><strong>The NOT IN trap.</strong> Compare <code>SELECT sname FROM Student WHERE major NOT IN (SELECT major FROM Student WHERE sid &gt;= 5)</code> with the same question written with <code>NOT EXISTS</code>. Why does the <code>NOT IN</code> version return no rows at all?</li></ol>
-<details data-kind="hint"><summary>Hint · Ties and NULLs</summary><p>For question 3, compute the maximum count in a subquery and keep every course whose count equals it. For question 4, write out the subquery's result first, and evaluate <code>'CS' NOT IN ('Math', NULL)</code> one comparison at a time.</p></details>
+<ol><li><strong>GPA.</strong> For each student with at least one graded course, compute the credit-weighted GPA over graded courses, with A = 4, B = 3, C = 2, D = 1, F = 0, rounded to two decimals. Use <code>CASE</code>. Expected: Ana 3.67, Ben 3.43, Chen 3.0, Dana 2.0, Eli 3.0.</li><li><strong>Classmates.</strong> List each pair of different students who took at least one course together, each pair once (smaller sid first). Expected: six pairs.</li><li><strong>Most popular course.</strong> Find the course or courses with the most enrollments. Your query must stay correct when there is a tie, which there is: CS101 and MA101 both have 3. Write it with a <code>WITH</code> clause that names the per-course counts. Why is <code>ORDER BY … DESC LIMIT 1</code> not correct?</li><li><strong>The NOT IN trap.</strong> Compare <code>SELECT sname FROM Student WHERE major NOT IN (SELECT major FROM Student WHERE sid &gt;= 5)</code> with the same question written with <code>NOT EXISTS</code>. Why does the <code>NOT IN</code> version return no rows at all?</li></ol>
+<details data-kind="hint"><summary>Hint · Ties and NULLs</summary><p>For question 3, name the per-course counts with <code>WITH</code>, then keep every course whose count equals the maximum of that named result. For question 4, write out the subquery's result first, and evaluate <code>'CS' NOT IN ('Math', NULL)</code> one comparison at a time.</p></details>
 <details data-kind="answer"><summary>Optional practice answers</summary><p><strong>1.</strong> Multiply each grade's points by the course credits, sum, and divide by the credits of the graded courses only. Ana: (4·4 + 3·4 + 4·4) / 12 = 44 / 12 ≈ 3.67. Chen's NULL grade is excluded, so Chen's GPA is 3.0 over CS101 alone. Fay has no graded course and does not appear.</p><div class="code-block" data-language="sql"><div class="code-head"><span class="lang-tag">SQL · Optional 1 · GPA · reference</span><button class="copy-btn icon-btn" type="button" aria-label="Copy code" data-tooltip="Copy code" hidden><img src="assets/icons/file-copy-2-line.svg" alt=""></button></div><pre><code>SELECT s.sname,
        ROUND(SUM(c.credits * CASE t.grade
                                 WHEN 'A' THEN 4 WHEN 'B' THEN 3 WHEN 'C' THEN 2
@@ -423,13 +460,14 @@ FROM Takes x
 JOIN Takes y   ON y.cid = x.cid AND x.sid &lt; y.sid
 JOIN Student a ON a.sid = x.sid
 JOIN Student b ON b.sid = y.sid
-ORDER BY a.sid, b.sid;</code></pre></div><p><strong>3.</strong> <code>LIMIT 1</code> returns one of the tied courses, and which one is not defined. Comparing with the maximum returns both CS101 and MA101.</p><div class="code-block" data-language="sql"><div class="code-head"><span class="lang-tag">SQL · Optional 3 · most popular · reference</span><button class="copy-btn icon-btn" type="button" aria-label="Copy code" data-tooltip="Copy code" hidden><img src="assets/icons/file-copy-2-line.svg" alt=""></button></div><pre><code>SELECT cid, COUNT(*) AS enrollments
-FROM Takes
-GROUP BY cid
-HAVING COUNT(*) = (
-    SELECT MAX(n)
-    FROM (SELECT COUNT(*) AS n FROM Takes GROUP BY cid)
+ORDER BY a.sid, b.sid;</code></pre></div><p><strong>3.</strong> <code>LIMIT 1</code> returns one of the tied courses, and which one is not defined. Comparing with the maximum returns both CS101 and MA101. As in Q6, <code>WITH</code> lets the counts be computed once and used both for the rows and for the maximum.</p><div class="code-block" data-language="sql"><div class="code-head"><span class="lang-tag">SQL · Optional 3 · most popular · reference</span><button class="copy-btn icon-btn" type="button" aria-label="Copy code" data-tooltip="Copy code" hidden><img src="assets/icons/file-copy-2-line.svg" alt=""></button></div><pre><code>WITH counts AS (
+    SELECT cid, COUNT(*) AS enrollments
+    FROM Takes
+    GROUP BY cid
 )
+SELECT cid, enrollments
+FROM counts
+WHERE enrollments = (SELECT MAX(enrollments) FROM counts)
 ORDER BY cid;</code></pre></div><p><strong>4.</strong> The subquery returns Math (Eli) and NULL (Fay). <code>major NOT IN ('Math', NULL)</code> means <code>major &lt;&gt; 'Math' AND major &lt;&gt; NULL</code>, and the second comparison is unknown for every row, so no row is ever true. <code>NOT EXISTS</code> compares one pair of rows at a time and returns Ana, Chen, Dana, and Fay. Fay appears because <code>NULL = major</code> never finds a match: whether an unknown major "differs" from Math is a question the data cannot answer, and the two forms answer it differently. Prefer <code>NOT EXISTS</code>, or add <code>WHERE major IS NOT NULL</code> to the subquery.</p><div class="code-block" data-language="sql"><div class="code-head"><span class="lang-tag">SQL · Optional 4 · NOT EXISTS · reference</span><button class="copy-btn icon-btn" type="button" aria-label="Copy code" data-tooltip="Copy code" hidden><img src="assets/icons/file-copy-2-line.svg" alt=""></button></div><pre><code>SELECT s.sname
 FROM Student s
 WHERE NOT EXISTS (

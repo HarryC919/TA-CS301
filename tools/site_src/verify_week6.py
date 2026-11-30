@@ -101,6 +101,12 @@ MUTANTS = {
     'q1': ["SELECT title, credits FROM Course WHERE dept = 'CS' ORDER BY credits DESC, title DESC"],
     'q3': ["SELECT s.sid, s.sname, COUNT(t.cid) FROM Student s JOIN Takes t ON t.sid = s.sid GROUP BY s.sid, s.sname ORDER BY s.sid"],
     'q4': ["SELECT c.dept, COUNT(*), COUNT(DISTINCT t.sid) FROM Takes t JOIN Course c ON c.cid = t.cid GROUP BY c.dept HAVING COUNT(*) >= 4"],
+    'q6': [
+        "WITH p AS (SELECT s.sid, s.sname, COUNT(*) AS n FROM Student s JOIN Takes t ON t.sid = s.sid GROUP BY s.sid, s.sname) "
+        "SELECT sname, n FROM p WHERE n > (SELECT AVG(n) FROM p) ORDER BY sid",
+        "SELECT s.sname, COUNT(t.cid) FROM Student s LEFT JOIN Takes t ON t.sid = s.sid GROUP BY s.sid, s.sname "
+        "HAVING COUNT(t.cid) > 10.0 / 6 ORDER BY s.sid",
+    ],
 }
 
 

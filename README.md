@@ -17,7 +17,7 @@ TA-CS301/
 │   ├── recitation3.html               dynamic programming, greedy algorithms, and Huffman extra
 │   ├── recitation4.html               graph algorithms: search review, MSTs, shortest paths, Floyd–Warshall extra
 │   ├── recitation5.html               hash tables and an introduction to databases, Red-Black Tree extra
-│   ├── recitation6.html               relational algebra to SQL: DDL, DML, joins, grouping, subqueries, NULL
+│   ├── recitation6.html               relational algebra to SQL: DDL, DML, joins, grouping, subqueries, WITH, NULL
 │   ├── recitation7.html               reserved session placeholder
 │   ├── notebooks/                     generated Recitation 1–6 Python and Java notebooks
 │   └── assets/                        local CSS, JavaScript, icons, and brand marks
@@ -92,10 +92,10 @@ mirrors the same notes and exercises in the browser.
   with a worked insertion example. Python/Java notebooks included.
 - **Recitation 6** moves from relational algebra to SQL. It reviews the algebra
   operators with their SQL forms (and sets versus bags), then DDL and DML, the logical
-  order of a query, inner and left joins, aggregates, NULL, and subqueries, on a small
+  order of a query, inner and left joins, aggregates, NULL, subqueries, and `WITH`, on a small
   Student/Course/Takes database. Four core exercises, mostly SQL coding: relational
   algebra translations, `CREATE TABLE` with keys and constraints plus `UPDATE`/`DELETE`,
-  a five-query ladder through `GROUP BY`/`HAVING` and `NOT EXISTS`, and four buggy
+  a six-query ladder through `GROUP BY`/`HAVING`, `NOT EXISTS`, and `WITH`, and four buggy
   queries to diagnose. Optional practice covers `CASE`, a self-join, ties, and the
   `NOT IN`/NULL trap. SQL runs in SQLite inside the Python/Java notebooks; the page
   shows and copies SQL only.
@@ -135,5 +135,5 @@ there is no database file to manage, and each task has a starter cell and a chec
 that compares the result with the expected rows.
 
 A session typically spends about 15 minutes on concept review, 25–40 minutes on core
-practice (the length varies by session; Recitations 3–6 use about 40), 10–15 minutes on
+practice (the length varies by session; Recitations 3–5 use about 40, Recitation 6 about 45), 10–15 minutes on
 discussing approaches, and the remaining time on questions. The recitation and exercises are optional and ungraded.

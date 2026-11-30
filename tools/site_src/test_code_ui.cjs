@@ -364,11 +364,11 @@ const root = path.resolve(__dirname, '../..');
     await evaluate('localStorage.setItem("cs301-week1-lang","py")');
     await call('Page.navigate', {url:'file://' + path.join(root,'site/recitation6.html')});
     await ready('#r6-q1-stub-sql textarea');
-    assert.equal(await evaluate('document.querySelectorAll("textarea.code-input").length'),14,'one editor per SQL task');
+    assert.equal(await evaluate('document.querySelectorAll("textarea.code-input").length'),15,'one editor per SQL task');
     assert.equal(await evaluate('document.querySelectorAll(".tab-btn").length'),0,'SQL editors have no language tabs');
     assert.equal(await evaluate('Array.from(document.querySelectorAll(".sql-editor .tab-panel")).every(p=>!p.hidden)'),true,'SQL panels stay visible whatever language is stored');
     assert.equal(await evaluate('document.querySelectorAll("details[open]").length'),0,'hints, answers, and the seed start collapsed');
-    assert.equal(await evaluate('document.querySelector("#r6-q5-stub-sql .code-preview .syntax-comment") !== null && document.querySelector(".code-block[data-language=sql] .syntax-keyword").textContent'),'CREATE','SQL comments and keywords are highlighted');
+    assert.equal(await evaluate('document.querySelector("#r6-q5-stub-sql .code-preview .syntax-comment") !== null && document.querySelector(".code-block[data-language=sql] .syntax-keyword").textContent'),'WITH','SQL comments and keywords are highlighted');
     assert.equal(await evaluate('Array.from(document.querySelectorAll(".code-block[data-language=sql] .syntax-string")).some(s=>s.textContent==="\'CS\'")'),true,'SQL strings are highlighted');
     await evaluate(`var field=document.querySelector('#r6-q1-stub-sql textarea');field.value="SELECT title FROM Course WHERE dept <> 'CS' -- <draft> & more";field.dispatchEvent(new Event('input'));document.querySelector('a[href="#exercise-4"]').click();`);
     assert.equal(await evaluate('document.querySelector("#r6-q1-stub-sql textarea").value'),"SELECT title FROM Course WHERE dept <> 'CS' -- <draft> & more");
@@ -396,7 +396,7 @@ const root = path.resolve(__dirname, '../..');
       await evaluate('document.querySelectorAll("details[open]").forEach(d=>d.open=false)');
     }
     await evaluate('localStorage.removeItem("cs301-week1-lang")');
-    console.log('PASS Recitation 6 Home availability, 14 SQL editors, highlighting, drafts/copy/reset/reload, stored language untouched, collapsed answers, desktop/mobile layout');
+    console.log('PASS Recitation 6 Home availability, 15 SQL editors, highlighting, drafts/copy/reset/reload, stored language untouched, collapsed answers, desktop/mobile layout');
 
     await call('Emulation.setScriptExecutionDisabled', {value:true});
     await call('Page.navigate', {url:'file://' + path.join(root,'site/recitation1.html')});
@@ -432,8 +432,8 @@ const root = path.resolve(__dirname, '../..');
     await call('Page.navigate', {url:'file://' + path.join(root,'site/recitation6.html')});
     await ready('#r6-q1-stub-sql');
     assert.equal(await evaluate('document.querySelectorAll("textarea").length'),0);
-    assert.equal(await evaluate('Array.from(document.querySelectorAll(".tab-panel")).filter(panel=>getComputedStyle(panel).display!=="none").length'),14);
-    console.log('PASS Recitation 6 no-JavaScript fallback: all 14 SQL starters readable');
+    assert.equal(await evaluate('Array.from(document.querySelectorAll(".tab-panel")).filter(panel=>getComputedStyle(panel).display!=="none").length'),15);
+    console.log('PASS Recitation 6 no-JavaScript fallback: all 15 SQL starters readable');
     console.log('ALL CODE UI CHECKS PASSED');
   } finally {
     if (socket) socket.close();

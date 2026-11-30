@@ -92,7 +92,7 @@ Notebook Markdown fences must declare a language (`text` if unspecified,
   may use storage. Load/pageshow restores templates; reset
   restores the current template; copy reads the current starter textarea.
 - Default to Java; synchronize language across all code tab groups (12 in Recitation 1,
-  two each in Recitations 2 and 5, four each in Recitations 3 and 4; Recitation 6's 14 SQL
+  two each in Recitations 2 and 5, four each in Recitations 3 and 4; Recitation 6's 15 SQL
   editors have no language tabs). Without JavaScript, reveal all panels. Keep highlighting/copy functional on pages without exercise tabs.
 - Setup blocks use `.code-block[data-language]`, an explicit shell/notebook language
   label, and a copy button. Preserve literal command comments; escape all source text

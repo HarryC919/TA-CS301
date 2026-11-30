@@ -25,7 +25,7 @@
 - Recitation 3: dynamic programming and greedy algorithms; LCS practice plus an optional Huffman extra
 - Recitation 4: graph algorithms (MSTs and shortest paths); a limited-rounds Bellman-Ford exercise plus an optional Floyd–Warshall extra
 - Recitation 5: hash tables and an introduction to databases; a double-hashing table exercise plus an optional Red-Black Tree extra
-- Recitation 6: from relational algebra to SQL; SQL practice (DDL, DML, joins, grouping, subqueries, NULL) in SQLite notebooks
+- Recitation 6: from relational algebra to SQL; SQL practice (DDL, DML, joins, grouping, subqueries, WITH, NULL) in SQLite notebooks
 - Recitation 7: reserved placeholder
 - This is the permanent recitation website; instructor announcements remain authoritative for course logistics and assessment.
 - Current website: [https://harryc919.github.io/TA-CS301/](https://harryc919.github.io/TA-CS301/)

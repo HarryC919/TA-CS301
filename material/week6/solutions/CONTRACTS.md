@@ -6,7 +6,7 @@ starter (`<task>.stub.sql`) and a reference (`<task>.solution.sql`).
 `expected.json` is the single contract used by the page, both notebooks' self-checks,
 and `tools/verify_week6.sh`.
 
-- **Query tasks** (`e1-*`, `q1`–`q5`, `d1`–`d4`): the result rows must equal `rows`
+- **Query tasks** (`e1-*`, `q1`–`q6`, `d1`–`d4`): the result rows must equal `rows`
   (values compared exactly; `null` is SQL NULL). With `"ordered": true` the order
   must match too; otherwise rows are compared as a multiset, so duplicates count.
   Column names are not checked. `requires` lists keywords the query must contain

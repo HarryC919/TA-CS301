@@ -225,3 +225,10 @@ row in today's data that a `<>`-based attempt would get wrong."
    by `%maven`) and tested live in IJava.
 4. **Known disclosure:** the setup cell and the page's seed listing necessarily contain
    the `CREATE TABLE Takes` that Exercise 2 asks for; both say so.
+5. **WITH added (2026-11-30, owner request after the first commit):** the SQL essentials
+   review gains a short section on `WITH` (common table expressions) with a
+   department-credits example that overlaps no exercise. Exercise 3 gains Q6, "students
+   with more courses than the average student" (expected Ana 3, Ben 2, Chen 2, Dana 2),
+   which must use `WITH` and reuses the named Q3 counts twice; an inner join drops Fay,
+   raises the average to 2, and leaves only Ana. Exercise 3 grows to about 25 minutes,
+   so the core is now about 45 minutes. Optional practice 3 now asks for `WITH`.

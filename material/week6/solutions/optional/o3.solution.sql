@@ -1,8 +1,9 @@
-SELECT cid, COUNT(*) AS enrollments
-FROM Takes
-GROUP BY cid
-HAVING COUNT(*) = (
-    SELECT MAX(n)
-    FROM (SELECT COUNT(*) AS n FROM Takes GROUP BY cid)
+WITH counts AS (
+    SELECT cid, COUNT(*) AS enrollments
+    FROM Takes
+    GROUP BY cid
 )
+SELECT cid, enrollments
+FROM counts
+WHERE enrollments = (SELECT MAX(enrollments) FROM counts)
 ORDER BY cid;

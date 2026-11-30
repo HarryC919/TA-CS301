@@ -35,7 +35,7 @@ COPY_BUTTON = ('<button class="copy-btn icon-btn" type="button" aria-label="Copy
                'data-tooltip="Copy code" hidden><img src="assets/icons/file-copy-2-line.svg" alt=""></button>')
 LABELS = {'e1-distinct': 'Exercise 1 · part 1', 'e1-except': 'Exercise 1 · part 2a', 'e1-notin': 'Exercise 1 · part 2b',
           'e2-ddl': 'Exercise 2 · CREATE TABLE', 'e2-dml': 'Exercise 2 · UPDATE and DELETE',
-          'q1': 'Q1', 'q2': 'Q2', 'q3': 'Q3', 'q4': 'Q4', 'q5': 'Q5',
+          'q1': 'Q1', 'q2': 'Q2', 'q3': 'Q3', 'q4': 'Q4', 'q5': 'Q5', 'q6': 'Q6',
           'd1': 'Bug 1', 'd2': 'Bug 2', 'd3': 'Bug 3', 'd4': 'Bug 4',
           'o1': 'Optional 1 · GPA', 'o2': 'Optional 2 · classmates', 'o3': 'Optional 3 · most popular',
           'o4': 'Optional 4 · NOT EXISTS', 'exit': 'Exit check'}
@@ -66,6 +66,7 @@ WRITTEN_RESPONSES = {
 - **Q3: why the LEFT JOIN, and why COUNT of a Takes column:**
 - **Q4: why the condition goes in HAVING, and why CS is left out:**
 - **Q5: which form you used, and why it is a set difference:**
+- **Q6: what the WITH clause names, and why Fay changes the average:**
 """,
     'exercise-4': """### Your answer — Exercise 4
 
