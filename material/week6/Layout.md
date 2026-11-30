@@ -3,9 +3,9 @@
 Status: approved layout (2026-11-30, "Looks good, continue"); materials built from it.
 The three open questions in section 9 were not answered, so their defaults were kept.
 
-This session covers the latter half of Week 5 (the relational model and relational
-algebra, which Recitation 5 left out because it had not been taught yet) and the
-SQL lecture(s) delivered before Tuesday. The entity-relationship model is taught
+This session covers the SQL lecture(s) delivered before Tuesday, with a short recap
+of relational algebra, which Recitation 5 practiced (its relational algebra part was
+restored on 2026-11-24 because lectures had moved faster than expected). The entity-relationship model is taught
 later in Week 6 and is left for Recitation 7. The session is mostly hands-on SQL.
 
 Decisions already made (2026-11-30):
@@ -232,3 +232,9 @@ row in today's data that a `<>`-based attempt would get wrong."
    which must use `WITH` and reuses the named Q3 counts twice; an inner join drops Fay,
    raises the average to 2, and leaves only Ana. Exercise 3 grows to about 25 minutes,
    so the core is now about 45 minutes. Optional practice 3 now asks for `WITH`.
+6. **Recitation 5 keeps relational algebra (2026-11-30):** the owner's revert of the
+   shortened Recitation 5 (8d85c66) was merged, so Recitation 5 practices relational
+   algebra. Recitation 6's relational algebra section is now worded as a recap of
+   Recitation 5, its prerequisites no longer cite Recitation 5 for DDL/DML vocabulary,
+   and the practice database is described as Recitation 5's tables with a credits
+   column and new data.
