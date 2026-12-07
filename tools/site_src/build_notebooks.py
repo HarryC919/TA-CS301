@@ -265,7 +265,8 @@ def render_code_block(node: Node) -> str:
 def render_list(node: Node) -> str:
     ordered = node.tag == "ol"
     lines = []
-    index = 0
+    # An ordered list may continue an earlier one (<ol start="5">); Markdown keeps the first number.
+    index = int(node.attrs.get("start", 1)) - 1 if ordered else 0
     for child in node.children:
         if not (isinstance(child, Node) and child.tag == "li"):
             continue

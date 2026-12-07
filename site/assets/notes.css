@@ -167,3 +167,102 @@
 .sql-editor .tab-bar .code-title {
   padding-left: 8px;
 }
+
+/* E-R diagram in the lecture's notation (Recitation 7). It is wider than the
+   graph figures, so on narrow screens it scrolls instead of shrinking. */
+.graph-figure.er-wide {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.graph-figure.er-wide svg {
+  min-width: 760px;
+  max-width: 880px;
+}
+
+.graph-figure .er-entity {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.graph-figure .er-head {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.graph-figure .er-rel {
+  fill: var(--surface-alt);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.graph-figure .er-inner {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.graph-figure .er-attr {
+  fill: var(--surface);
+  stroke: var(--text-soft);
+  stroke-width: 1;
+}
+
+.graph-figure .er-line {
+  fill: none;
+  stroke: var(--text-soft);
+  stroke-width: 1.6;
+}
+
+.graph-figure .er-thin {
+  stroke-width: 1.3;
+}
+
+.graph-figure .er-dashed {
+  stroke-dasharray: 4 3;
+}
+
+.graph-figure .er-keyline {
+  stroke: var(--text);
+  stroke-width: 1;
+}
+
+.graph-figure .er-keyline.er-dashed {
+  stroke-dasharray: 3 2;
+}
+
+.graph-figure .er-text,
+.graph-figure .er-role {
+  fill: var(--text);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.graph-figure .er-left {
+  text-anchor: start;
+}
+
+.graph-figure .er-name {
+  fill: var(--heading);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-style: italic;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* Role names sit on their lines, so they get the same halo as edge weights. */
+.graph-figure .er-role {
+  fill: var(--muted);
+  font-size: 10.5px;
+  font-style: italic;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}

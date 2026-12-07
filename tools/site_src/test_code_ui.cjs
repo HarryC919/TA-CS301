@@ -316,9 +316,9 @@ const root = path.resolve(__dirname, '../..');
     await call('Page.navigate', {url:'file://' + path.join(root,'site/index.html')});
     await ready('.week-list');
     assert.equal(await evaluate('Array.from(document.querySelectorAll(".week-row.available .week-links a")).map(a=>a.getAttribute("href")).join()'),
-      ['0','1','2','3','4','5','6'].map(n=>`recitation${n}.html`).join(),'Home directory links Recitations 0–6');
-    assert.equal(await evaluate('document.querySelectorAll(".week-row.reserved").length'),1,'Recitation 7 stays a placeholder');
-    assert.equal(await evaluate('!!document.querySelector(".week-row.available a[href=\'recitation6.html\']") && document.querySelector(".week-row.reserved").dataset.range'),'07');
+      ['0','1','2','3','4','5','6','7'].map(n=>`recitation${n}.html`).join(),'Home directory links Recitations 0–7');
+    assert.equal(await evaluate('document.querySelectorAll(".week-row.reserved").length'),0,'no recitation is left as a placeholder');
+    assert.equal(await evaluate('!!document.querySelector(".week-row.available a[href=\'recitation7.html\']")'),true,'Recitation 7 is available');
     await evaluate('localStorage.removeItem("cs301-week1-lang")');
     await call('Page.navigate', {url:'file://' + path.join(root,'site/recitation5.html')});
     await ready('#r5-hashtable-stub-java textarea');
@@ -398,6 +398,49 @@ const root = path.resolve(__dirname, '../..');
     await evaluate('localStorage.removeItem("cs301-week1-lang")');
     console.log('PASS Recitation 6 Home availability, 15 SQL editors, highlighting, drafts/copy/reset/reload, stored language untouched, collapsed answers, desktop/mobile layout');
 
+    await call('Emulation.setDeviceMetricsOverride',{width:1440,height:1100,deviceScaleFactor:1,mobile:false});
+    await evaluate('localStorage.setItem("cs301-week1-lang","py")');
+    await call('Page.navigate', {url:'file://' + path.join(root,'site/recitation7.html')});
+    await ready('#r7-advisor-stub-sql textarea');
+    assert.equal(await evaluate('document.querySelectorAll("textarea.code-input").length'),4,'one editor per SQL task');
+    assert.equal(await evaluate('document.querySelectorAll(".tab-btn").length'),0,'SQL editors have no language tabs');
+    assert.equal(await evaluate('Array.from(document.querySelectorAll(".sql-editor .tab-panel")).every(p=>!p.hidden)'),true,'SQL panels stay visible whatever language is stored');
+    assert.equal(await evaluate('document.querySelectorAll("details[open]").length'),0,'hints, answers, and the seed start collapsed');
+    assert.equal(await evaluate('document.querySelectorAll(".graph-figure svg").length'),2,'the E-R diagram and the S1 precedence graph');
+    assert.equal(await evaluate('document.querySelector("#r7-tx-commit-stub-sql .code-preview .syntax-comment") !== null && document.querySelector(".code-block[data-language=text] .lang-tag").textContent'),'Text · S1 under two-phase locking','SQL comments are highlighted and the lock schedule is labeled as text');
+    assert.equal(await evaluate('Array.from(document.querySelectorAll(".code-block[data-language=sql] .lang-tag")).map(tag=>tag.textContent).join(" | ")'),'SQL · practice database (seed.sql) | SQL · Exercise 1 · CREATE TABLE Advisor · reference | SQL · Exercise 1 · Fix StudentPhone · reference | SQL · the demonstration, step by step | SQL · Exercise 2 · part 1 · reference | SQL · Exercise 2 · part 2 · reference | SQL · the second demonstration, step by step | SQL · Optional 1 · Prereq · reference','the seed, both demonstration listings, and every reference are labeled as SQL');
+    assert.equal(await evaluate('["CREATE","PRIMARY","REFERENCES","BEGIN","COMMIT","ROLLBACK"].every(word=>Array.from(document.querySelectorAll(".code-block[data-language=sql] .syntax-keyword")).some(s=>s.textContent===word))'),true,'SQL keywords, including the transaction statements, are highlighted');
+    assert.equal(await evaluate('Array.from(document.querySelectorAll(".code-block[data-language=sql] .syntax-string")).some(s=>s.textContent==="\'A\'")'),true,'SQL strings are highlighted');
+    await evaluate(`var field=document.querySelector('#r7-advisor-stub-sql textarea');field.value="CREATE TABLE Advisor ( -- <draft> & more";field.dispatchEvent(new Event('input'));document.querySelector('a[href="#exercise-3"]').click();`);
+    assert.equal(await evaluate('document.querySelector("#r7-advisor-stub-sql textarea").value'),"CREATE TABLE Advisor ( -- <draft> & more");
+    await evaluate(`Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:text=>{window.sqlCopied=text;return Promise.resolve();}}});document.querySelector('#r7-advisor-stub-sql').closest('.tabs').querySelector('.copy-btn').click();`);
+    assert.equal(await evaluate('window.sqlCopied'),"CREATE TABLE Advisor ( -- <draft> & more");
+    await evaluate(`document.querySelector('#r7-advisor-stub-sql').closest('.tabs').querySelector('.reset-btn').click();`);
+    assert.equal(await evaluate('document.querySelector("#r7-advisor-stub-sql textarea").value.startsWith("-- Exercise 1, part 3.")'),true,'reset restores the SQL starter');
+    await evaluate(`var field=document.querySelector('#r7-tx-rollback-stub-sql textarea');field.value='-- draft before reload';field.dispatchEvent(new Event('input'));`);
+    await call('Page.reload');
+    await ready('#r7-tx-rollback-stub-sql textarea');
+    assert.equal(await evaluate('document.querySelector("#r7-tx-rollback-stub-sql textarea").value.includes("ROLLBACK;")'),true,'reload restores the comment-only starter');
+    assert.equal(await evaluate('localStorage.getItem("cs301-week1-lang")'),'py','the SQL page leaves the stored language alone');
+    for (const width of [1440,390]) {
+      await call('Emulation.setDeviceMetricsOverride',{width,height:1100,deviceScaleFactor:1,mobile:width===390});
+      for (const anchor of ['top','er-review','tx-review','cc-review','database','exercise-1','exercise-2','exercise-3','optional-practice','discussion','notebooks']) {
+        await evaluate(`document.documentElement.style.scrollBehavior='auto';document.getElementById('${anchor}').scrollIntoView({behavior:'instant',block:'start'})`);
+        assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`Recitation 7 ${anchor} @${width}`);
+        const {data}=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+        fs.writeFileSync(path.join(root,`.tmp/rec7-${anchor}-${width}.png`),Buffer.from(data,'base64'));
+      }
+      for (const target of ['#database .graph-figure.er-wide','#database details','#exercise-1 details[data-kind=answer]','#exercise-2 details[data-kind=answer]','#exercise-3 .graph-figure','#exercise-3 details[data-kind=answer]']) {
+        await evaluate(`var el=document.querySelector('${target}');var d=el.closest('details');if(d)d.open=true;el.scrollIntoView({behavior:'instant',block:'start'});`);
+        assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`Recitation 7 ${target} @${width}`);
+        const {data}=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+        fs.writeFileSync(path.join(root,`.tmp/rec7-detail-${target.replace(/[^a-z0-9]+/gi,'')}-${width}.png`),Buffer.from(data,'base64'));
+      }
+      await evaluate('document.querySelectorAll("details[open]").forEach(d=>d.open=false)');
+    }
+    await evaluate('localStorage.removeItem("cs301-week1-lang")');
+    console.log('PASS Recitation 7 Home availability, four SQL editors, transaction keywords, figures, drafts/copy/reset/reload, stored language untouched, collapsed answers, desktop/mobile layout');
+
     await call('Emulation.setScriptExecutionDisabled', {value:true});
     await call('Page.navigate', {url:'file://' + path.join(root,'site/recitation1.html')});
     await ready('#p1-stub-java');
@@ -434,6 +477,11 @@ const root = path.resolve(__dirname, '../..');
     assert.equal(await evaluate('document.querySelectorAll("textarea").length'),0);
     assert.equal(await evaluate('Array.from(document.querySelectorAll(".tab-panel")).filter(panel=>getComputedStyle(panel).display!=="none").length'),15);
     console.log('PASS Recitation 6 no-JavaScript fallback: all 15 SQL starters readable');
+    await call('Page.navigate', {url:'file://' + path.join(root,'site/recitation7.html')});
+    await ready('#r7-advisor-stub-sql');
+    assert.equal(await evaluate('document.querySelectorAll("textarea").length'),0);
+    assert.equal(await evaluate('Array.from(document.querySelectorAll(".tab-panel")).filter(panel=>getComputedStyle(panel).display!=="none").length'),4);
+    console.log('PASS Recitation 7 no-JavaScript fallback: all 4 SQL starters readable');
     console.log('ALL CODE UI CHECKS PASSED');
   } finally {
     if (socket) socket.close();

@@ -61,11 +61,18 @@
 
 - Structured Query Language (SQL)
 - Entity-Relationship (ER) Model
+  - Entity-Relationship (ER) Model
+  - Complex Attributes
+  - Mapping Cardinalities
+  - Primary Key
+  - Redundant Attributes
+  - From E-R Diagrams to Relational Schemas
 
 ## Week 7
 
+- Transactions
 - Concurrency Control
-- Recovery
+- Recovery Systems
 
 ## Extra Content (optional enrichment; not covered in lectures or the final exam)
 

@@ -121,7 +121,8 @@
     var sqlKeywords = ("select distinct from where join left right inner outer full cross on as and or not in is null " +
       "exists group by having order asc desc limit union except intersect all case when then else end " +
       "create table drop alter primary key foreign references check unique default insert into values " +
-      "update set delete integer text real like between with").split(/\s+/);
+      "update set delete integer text real like between with " +
+      "begin immediate commit rollback transaction").split(/\s+/);
     var comments = isSql ? "--[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$)" : isHashComment ? "#[^\\n]*" : "\\/\\*[\\s\\S]*?(?:\\*\\/|$)|\\/\\/[^\\n]*|#[ \\t]*(?:include|define|ifdef|ifndef|endif|else|pragma)";
     var strings = isSql ? "'(?:''|[^'])*'?" : '\"\"\"[\\s\\S]*?(?:\"\"\"|$)|\'\'\'[\\s\\S]*?(?:\'\'\'|$)|"(?:\\\\.|[^"\\\\\\n])*"?|\'(?:\\\\.|[^\'\\\\\\n])*\'?|`(?:\\\\.|[^`\\\\])*`?';
     var pattern = new RegExp(comments + "|" + strings + "|\\b(?:0[xX][0-9a-fA-F]+|[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)[a-zA-Z]*\\b|[A-Za-z_$][\\w$]*", "g");
@@ -142,7 +143,7 @@
         type = "function";
       } else if (isSql ? sqlKeywords.indexOf(token.toLowerCase()) !== -1 : keywords.indexOf(token) !== -1 || token[0] === "#") {
         type = "keyword";
-      } else if (/^\s*\(/.test(text.slice(pattern.lastIndex))) {
+      } else if (lang !== "text" && /^\s*\(/.test(text.slice(pattern.lastIndex))) {
         type = "function";
       }
       result += type ? '<span class="syntax-' + type + '">' + escapeHTML(token) + '</span>' : escapeHTML(token);

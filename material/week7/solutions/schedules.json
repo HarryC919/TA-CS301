@@ -1,0 +1,48 @@
+{
+  "initial": {"A": 1000, "B": 1000},
+  "transactions": {
+    "T1": {"A": "value - 50", "B": "value + 50"},
+    "T2": {"A": "value * 1.1", "B": "value * 1.1"},
+    "T3": {"A": "value - 50", "B": "value + 50"},
+    "T4": {"A": "value + 50", "B": "value - 50"}
+  },
+  "schedules": [
+    {"id": "serial-t1-t2", "label": "T1 then T2", "steps": ["T1rA", "T1wA", "T1rB", "T1wB", "T2rA", "T2wA", "T2rB", "T2wB"],
+     "final": {"A": 1045, "B": 1155}, "edges": [["T1", "T2"]], "cycle": false, "page": "A = 1045, B = 1155"},
+    {"id": "serial-t2-t1", "label": "T2 then T1", "steps": ["T2rA", "T2wA", "T2rB", "T2wB", "T1rA", "T1wA", "T1rB", "T1wB"],
+     "final": {"A": 1050, "B": 1150}, "edges": [["T2", "T1"]], "cycle": false, "page": "A = 1050, B = 1150"},
+    {"id": "s1", "label": "S1", "steps": ["T1rA", "T2rA", "T1wA", "T2wA", "T1rB", "T2rB", "T1wB", "T2wB"],
+     "final": {"A": 1100, "B": 1100}, "edges": [["T1", "T2"], ["T2", "T1"]], "cycle": true, "page": "A = 1100 and B = 1100"},
+    {"id": "s2", "label": "S2", "steps": ["T1rA", "T1wA", "T2rA", "T2wA", "T1rB", "T1wB", "T2rB", "T2wB"],
+     "final": {"A": 1045, "B": 1155}, "edges": [["T1", "T2"]], "cycle": false, "page": "A = 1045 and B = 1155"},
+    {"id": "s3", "label": "S3", "steps": ["T1rA", "T1wA", "T2rA", "T2wA", "T2rB", "T2wB", "T1rB", "T1wB"],
+     "final": {"A": 1045, "B": 1150}, "edges": [["T1", "T2"], ["T2", "T1"]], "cycle": true, "page": "A = 1045 and B = 1150"}
+  ],
+  "dirty_read": {"steps": ["T1rA", "T1wA", "T3rA", "T3rB"], "reads": {"T3": {"A": 950, "B": 1000}}, "page": "950 and 1000"},
+  "locks": {
+    "compatibility": {
+      "held": {"A": {"T1": "X"}, "B": {"T2": "S"}},
+      "requests": [["T2", "S", "A", false], ["T1", "X", "B", false], ["T2", "X", "B", true], ["T3", "S", "B", true]]
+    },
+    "s1_two_phase": {
+      "programs": {"T1": ["XA", "rA", "wA", "XB", "rB", "wB", "UA", "UB"], "T2": ["XA", "rA", "wA", "XB", "rB", "wB", "UA", "UB"]},
+      "waits": [["T2", "XA"]], "deadlock": false, "final": {"A": 1045, "B": 1155},
+      "order": ["T1rA", "T1wA", "T1rB", "T1wB", "T2rA", "T2wA", "T2rB", "T2wB"],
+      "page": "Final A = 1045 and B = 1155, the result of T1 then T2"
+    },
+    "s1_early_release": {
+      "events": ["T1XA", "T1rA", "T1UA", "T2XA", "T2rA", "T2UA", "T1XA", "T1wA", "T1UA", "T2XA", "T2wA", "T2UA",
+                 "T1XB", "T1rB", "T1UB", "T2XB", "T2rB", "T2UB", "T1XB", "T1wB", "T1UB", "T2XB", "T2wB", "T2UB"],
+      "schedule": "s1"
+    },
+    "deadlock": {
+      "programs": {"T3": ["XA", "rA", "wA", "XB", "rB", "wB", "UA", "UB"], "T4": ["XB", "rB", "wB", "XA", "rA", "wA", "UA", "UB"]},
+      "waits": [["T3", "XB"], ["T4", "XA"]], "deadlock": true, "victim": "T4", "final": {"A": 1000, "B": 1000},
+      "page": "A = 1000 and B = 1000"
+    },
+    "upgrade_deadlock": {
+      "programs": {"T1": ["SA", "rA", "XA", "wA", "SB", "rB", "XB", "wB", "UA", "UB"], "T2": ["SA", "rA", "XA", "wA", "SB", "rB", "XB", "wB", "UA", "UB"]},
+      "waits": [["T1", "XA"], ["T2", "XA"]], "deadlock": true
+    }
+  }
+}

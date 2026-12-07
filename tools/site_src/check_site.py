@@ -335,6 +335,29 @@ def check_page(path: Path, site: Path, strict_links: bool) -> tuple[list[str], l
         if "<!--" in raw:
             errors.append(f"{rel}: unreplaced source marker")
 
+    if rel.name == "recitation7.html":
+        required = {"overview", "notes", "er-review", "tx-review", "cc-review", "database", "diagram", "exercises",
+                    "exercise-1", "exercise-2", "exercise-3", "optional-practice",
+                    "discussion", "references", "notebooks"}
+        missing = required - parser.ids.keys()
+        if missing:
+            errors.append(f"{rel}: missing Recitation 7 sections: {sorted(missing)}")
+        panels = [a for a in parser.attrs_by_tag["div"] if "tab-panel" in a.get("class", "").split()]
+        if len(panels) != 4 or any(a.get("data-lang") != "sql" for a in panels):
+            errors.append(f"{rel}: expected four single-panel SQL starter editors")
+        if any(a.get("data-lang") for a in parser.attrs_by_tag["button"]):
+            errors.append(f"{rel}: SQL editors must not have language tab buttons")
+        for name in ("python", "java"):
+            href = f"notebooks/recitation7-{name}.ipynb"
+            if not any(a.get("href") == href and "download" in a for a in parser.attrs_by_tag["a"]):
+                errors.append(f"{rel}: missing downloadable {name} notebook")
+        if any("open" in a for a in parser.attrs_by_tag["details"]):
+            errors.append(f"{rel}: hints, answers, and the seed listing should start collapsed")
+        if "<!--" in raw:
+            errors.append(f"{rel}: unreplaced source marker")
+        if raw.count('<figure class="graph-figure') != 2:
+            errors.append(f"{rel}: expected two figures (the E-R diagram and the S1 precedence graph)")
+
     # aria-controls / aria-labelledby integrity.
     ids = parser.ids
     for tag, attrs_list in parser.attrs_by_tag.items():

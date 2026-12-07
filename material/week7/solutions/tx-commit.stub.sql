@@ -1,0 +1,2 @@
+-- Exercise 2, part 2. Move 100 from account 1 to account 3 as one transaction:
+-- BEGIN; take 100 from account 1; add 100 to account 3; COMMIT;

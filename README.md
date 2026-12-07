@@ -18,8 +18,8 @@ TA-CS301/
 │   ├── recitation4.html               graph algorithms: search review, MSTs, shortest paths, Floyd–Warshall extra
 │   ├── recitation5.html               hash tables and relational algebra, Red-Black Tree extra
 │   ├── recitation6.html               relational algebra to SQL: DDL, DML, joins, grouping, subqueries, WITH, NULL
-│   ├── recitation7.html               reserved session placeholder
-│   ├── notebooks/                     generated Recitation 1–6 Python and Java notebooks
+│   ├── recitation7.html               E-R models and transactions: diagram to tables, keys, commit/rollback, serializability, locks
+│   ├── notebooks/                     generated Recitation 1–7 Python and Java notebooks
 │   └── assets/                        local CSS, JavaScript, icons, and brand marks
 ├── material/
 │   ├── week1/
@@ -32,6 +32,7 @@ TA-CS301/
 │   ├── week4/                         approved layout, cheapest-route/Floyd–Warshall contracts, code, and self-checks
 │   ├── week5/                         approved layout, hash-table contract, code, and self-checks
 │   ├── week6/                         approved layout, SQLite seed, SQL starters/references/expected rows, notebook helpers
+│   ├── week7/                         approved layout, SQLite seed, SQL starters/references/expected rows, schedules and lock plans, notebook helpers
 │   ├── WeeklyContent.md               syllabus outline and optional non-exam enrichment
 │   └── DesignPrincipal.md             recitation material design principles
 ├── tools/
@@ -41,6 +42,7 @@ TA-CS301/
 │   ├── verify_week4.sh                runner for the twelve Recitation 4 cheapest-route/Floyd–Warshall harnesses
 │   ├── verify_week5.sh                runner for the six Recitation 5 hash-table harnesses
 │   ├── verify_week6.sh                checks the Recitation 6 SQL references and starters in SQLite
+│   ├── verify_week7.sh                checks the Recitation 7 SQL references, starters, schedules, and lock claims
 │   ├── verify_notebooks.sh            rebuilds the notebooks and re-runs their self-check cells
 │   └── site_src/                      site sources, generators, and structural/browser QA helpers
 ├── docs/
@@ -56,7 +58,7 @@ TA-CS301/
 ## Recitation materials
 
 Recitation materials are generally prepared as **Jupyter Notebooks** and distributed
-through Canvas. Recitations 1–6 additionally ship generated Python and Java practice
+through Canvas. Recitations 1–7 additionally ship generated Python and Java practice
 notebooks in `site/notebooks/`, offered as downloads on their pages; the website
 mirrors the same notes and exercises in the browser.
 
@@ -100,7 +102,23 @@ mirrors the same notes and exercises in the browser.
   queries to diagnose. Optional practice covers `CASE`, a self-join, ties, and the
   `NOT IN`/NULL trap. SQL runs in SQLite inside the Python/Java notebooks; the page
   shows and copies SQL only.
-- **Recitation 7** is a reserved placeholder.
+- **Recitation 7** pairs the E-R model with transactions and concurrency control. It
+  reviews how to read an E-R diagram in the lecture's notation (entity and relationship
+  sets, complex attributes, mapping cardinalities, participation, keys, weak entity sets,
+  and redundant attributes), what ACID means and how to test a schedule with a
+  precedence graph, and how shared and exclusive locks with two-phase locking keep a
+  schedule conflict-serializable. A small university database is presented as a diagram.
+  Three core exercises (about 40 minutes): from the diagram to tables (read off the
+  cardinalities, keys, and the weak entity set that the tables need, explain the
+  redundant attributes, and write `CREATE TABLE` statements whose keys enforce "exactly
+  one advisor" and "several phone numbers"); transactions in SQLite (`BEGIN`, `COMMIT`,
+  and `ROLLBACK`, and a prediction of what a second connection sees while the first one
+  holds the write lock); and schedules and locks on paper (trace two schedules with the
+  precedence graph, rewrite one of them with two-phase locking, say why both phases are
+  needed, and trace a deadlock). Optional practice goes further with E-R mapping, a
+  third schedule, lock compatibility and a lock-upgrade deadlock, and previews the
+  recovery lecture, which comes later in Week 7. SQL runs in SQLite inside the
+  Python/Java notebooks; the page shows and copies SQL only.
 
 ### Notebooks
 
@@ -136,6 +154,14 @@ needs internet access the first time). Both build the practice database in memor
 there is no database file to manage, and each task has a starter cell and a check cell
 that compares the result with the expected rows.
 
+Recitation 7 uses `recitation7-python.ipynb` and `recitation7-java.ipynb` (the same
+SQLite drivers as Recitation 6). Each task has a starter cell and a check cell that
+builds the practice database in memory and tries the statements against the expected
+outcome. The two two-connection demonstrations are ready-made cells that build one
+table in a temporary file and delete it afterwards. The E-R diagram appears on the page
+only; the notebooks list the same facts in words.
+
 A session typically spends about 15 minutes on concept review, 25–40 minutes on core
-practice (the length varies by session; Recitations 3 and 4 use about 40, Recitations 5 and 6 about 45), 10–15 minutes on
+practice (the length varies by session; Recitations 3, 4, and 7 use about 40,
+Recitations 5 and 6 about 45), 10–15 minutes on
 discussing approaches, and the remaining time on questions. The recitation and exercises are optional and ungraded.

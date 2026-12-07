@@ -1,0 +1,7 @@
+-- Exercise 2, part 1. Write five statements, one per line:
+-- 1. BEGIN;
+-- 2. set Chen's (sid 3) CS201 grade to 'A'
+-- 3. SELECT that row (sid, cid, grade)
+-- 4. ROLLBACK;
+-- 5. the same SELECT again
+-- Predict what the two SELECTs print before you run the check.

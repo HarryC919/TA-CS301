@@ -74,8 +74,21 @@ site builders live in `tools/site_src/`.
   `build_recitation6.py` via IJava `%maven`; change it only after a live IJava test).
   SQL editors are single-panel `.tabs` groups with no language buttons; they never
   touch the stored language. `build_recitation6.py` generates the page and notebooks.
-- **Recitation 7:** unassigned placeholder. Do not assign topics, database tools,
-  or environments without the owner's decision. `docs/planning/` is not course content.
+- **Recitation 7:** edit `tools/site_src/recitation7-content.html` for shared notes,
+  prompts, hints, explanations, and the inline SVG E-R and precedence-graph figures
+  (`figure.graph-figure` with `data-web-only`; prose must list the same diagram facts
+  because notebooks omit figures). `<!-- EDITOR:task -->`, `<!-- SOLUTION:task -->`,
+  `<!-- DEMO:lock -->`, and `<!-- DEMO:reader -->` markers place SQL starters, references,
+  and the two ready-made two-connection demonstrations. The practice database is
+  `material/week7/sql/seed.sql` (its `[account]` marker splits off the table both
+  demonstrations build in a temporary file); SQL starters, references, `expected.json`,
+  and `schedules.json` (paper schedules, lock schedules, expected outcomes, and the page
+  strings that must quote them) live in `material/week7/solutions/`; notebook helpers
+  (`py.setup.py`, `java.setup.java`) and the demonstration cells (`py.lock-demo.py`,
+  `java.lock-demo.java`, `py.reader-demo.py`, `java.reader-demo.java`) in
+  `material/week7/checks/`. `build_recitation7.py` generates the page and notebooks
+  and pins `SQLITE_JDBC` for IJava `%maven` exactly as Recitation 6 does.
+  `docs/planning/` is not course content.
 
 Notebook Markdown fences must declare a language (`text` if unspecified,
 `pseudocode` for pseudocode). Written-answer placeholders must be Markdown cells.
@@ -94,8 +107,8 @@ Notebook Markdown fences must declare a language (`text` if unspecified,
   may use storage. Load/pageshow restores templates; reset
   restores the current template; copy reads the current starter textarea.
 - Default to Java; synchronize language across all code tab groups (12 in Recitation 1,
-  two each in Recitations 2 and 5, four each in Recitations 3 and 4; Recitation 6's 15 SQL
-  editors have no language tabs). Without JavaScript, reveal all panels. Keep highlighting/copy functional on pages without exercise tabs.
+  two each in Recitations 2 and 5, four each in Recitations 3 and 4; Recitation 6's 15 and
+  Recitation 7's four SQL editors have no language tabs). Without JavaScript, reveal all panels. Keep highlighting/copy functional on pages without exercise tabs.
 - Setup blocks use `.code-block[data-language]`, an explicit shell/notebook language
   label, and a copy button. Preserve literal command comments; escape all source text
   before adding highlight spans. Highlighting is lexical, not syntax validation.
@@ -129,7 +142,7 @@ Never claim an unrun check passed. Repository-doc edits alone need no site rebui
 - Generated content/navigation: `python3 tools/site_src/build_site.py` rebuilds all
   pages and notebooks. For Recitation 1 only, use `build_exercises.py`; for notebooks
   only, use `build_notebooks.py` for Recitation 1; `build_recitation2.py`,
-  `build_recitation3.py`, `build_recitation4.py`, `build_recitation5.py`, and `build_recitation6.py` rebuild those recitations and their
+  `build_recitation3.py`, `build_recitation4.py`, `build_recitation5.py`, `build_recitation6.py`, and `build_recitation7.py` rebuild those recitations and their
   notebooks (all under `tools/site_src/`).
 - Site changes: `python3 tools/site_src/check_site.py --strict-links`
   → `OK: 0 errors, 0 warning(s)`.
@@ -142,18 +155,22 @@ Never claim an unrun check passed. Repository-doc edits alone need no site rebui
   run `bash tools/verify_week4.sh` → `ALL 12 WEEK 4 HARNESSES PASSED`. For Recitation 5,
   run `bash tools/verify_week5.sh` → `ALL 6 WEEK 5 HARNESSES PASSED`. For Recitation 6,
   run `bash tools/verify_week6.sh` → `ALL WEEK 6 SQL CHECKS PASSED` (references pass,
-  starters and known wrong answers fail, in SQLite).
+  starters and known wrong answers fail, in SQLite). For Recitation 7, run
+  `bash tools/verify_week7.sh` → `ALL WEEK 7 CHECKS PASSED` (the same, with the
+  schedules re-derived from `schedules.json`, the lock claims of Exercise 3 and optional
+  practice 7 replayed by a small lock engine, and the page's stated results checked).
 - Notebook inputs (problems, stubs, notes, notebook prose):
-  `bash tools/verify_notebooks.sh` → `ALL NOTEBOOK CHECKS PASSED`. Its Recitation 6 step
-  compiles the Java cells with javac against the pinned SQLite JDBC jar (downloaded to
+  `bash tools/verify_notebooks.sh` → `ALL NOTEBOOK CHECKS PASSED`. Its Recitation 6 and 7
+  steps compile the Java cells with javac against the pinned SQLite JDBC jar (downloaded to
   `.tmp/week6-jars/` and checked by SHA-1); run
-  `cd tools/site_src && ../../.venv/bin/python verify_recitation6.py --live` to also execute
-  both notebooks in the real Python and IJava kernels.
+  `cd tools/site_src && ../../.venv/bin/python verify_recitation6.py --live` (or
+  `verify_recitation7.py --live`) to also execute both notebooks in the real Python and
+  IJava kernels.
 - Visually inspect changed pages in headless Chrome, including mobile; recapture after
   layout changes. Use `--user-data-dir=<tmp dir>` and `--disable-gpu-sandbox`.
   Store screenshots only in `.tmp/`; helpers: `shot_page.py` and `page_offsets.py`.
-- Keep `site/` free of scratch/build artifacts: currently 10 HTML pages, twelve generated
-  notebooks (Python/Java for Recitations 1–6), and 22 assets (two CSS, one JS, favicon,
+- Keep `site/` free of scratch/build artifacts: currently 10 HTML pages, fourteen generated
+  notebooks (Python/Java for Recitations 1–7), and 22 assets (two CSS, one JS, favicon,
   eight logos, ten icons).
 
 ## Publishing
